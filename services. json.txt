@@ -1,0 +1,58 @@
+{
+  "products": [
+    {
+      "id": "luna",
+      "name": "Modello Luna",
+      "price": 35.00,
+      "image": "images/scarpette1.jpg",
+      "desc_it": "Cotone bio",
+      "desc_en": "Organic cotton"
+    },
+    {
+      "id": "stella",
+      "name": "Modello Stella",
+      "price": 39.00,
+      "image": "images/scarpette2.jpg",
+      "desc_it": "Lana merino",
+      "desc_en": "Merino wool"
+    },
+    {
+      "id": "sole",
+      "name": "Modello Sole",
+      "price": 42.00,
+      "image": "images/scarpette3.jpg",
+      "desc_it": "Personalizzabile",
+      "desc_en": "Customizable"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc_luna",
+      "label_it": "Modello Luna – €35",
+      "label_en": "Luna Model – €35",
+      "amount": 35.00,
+      "reason": "Ordine Modello Luna"
+    },
+    {
+      "id": "svc_stella",
+      "label_it": "Modello Stella – €39",
+      "label_en": "Stella Model – €39",
+      "amount": 39.00,
+      "reason": "Ordine Modello Stella"
+    },
+    {
+      "id": "svc_sole",
+      "label_it": "Modello Sole – €42",
+      "label_en": "Sole Model – €42",
+      "amount": 42.00,
+      "reason": "Ordine Modello Sole"
+    },
+    {
+      "id": "svc_custom",
+      "label_it": "Ordine Personalizzato (importo libero)",
+      "label_en": "Custom Order (free amount)",
+      "amount": 0.00,
+      "reason": "Ordine Personalizzato"
+    }
+  ]
+}

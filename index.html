@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ArteperBebè – Scarpette artigianali</title>
+<link rel="icon" href="favicon.ico" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --brand:#ffcc00; --text:#2b2b2b; --muted:#666; --bg:#fafafa; --card:#ffffff; --accent:#0077ff; --ok:#16a34a;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
+a{color:inherit}
+.nav{position:sticky;top:0;z-index:30;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;padding:10px 16px;border-bottom:1px solid #eee}
+.brand{font-weight:800}
+.nav a{padding:8px 10px;border-radius:10px;text-decoration:none}
+.nav a:hover{background:#f3f3f3}
+.lang-switch{margin-left:10px;padding:6px 8px;border:1px solid #ddd;border-radius:8px;background:#fff}
+.hero{position:relative;height:62vh;min-height:420px;display:grid;place-items:center;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:110%;object-fit:cover;filter:brightness(.9) contrast(1.1)}
+.hero .overlay{position:relative;z-index:2;text-align:center;background:rgba(255,255,255,.68);padding:18px;border-radius:18px}
+h1{margin:0 0 6px;font-size:clamp(26px,4vw,40px)}
+.btn{display:inline-block;background:var(--brand);color:#111;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;border:none;cursor:pointer}
+.btn:hover{filter:brightness(.95)}
+.video-controls{position:absolute;z-index:2;right:12px;bottom:12px}
+.video-toggle{background:#0009;color:#fff;border:none;border-radius:10px;padding:8px 10px;cursor:pointer}
+.section{padding:40px 16px;max-width:1100px;margin:auto}
+.section h2{margin:0 0 16px;font-size:clamp(22px,3vw,28px)}
+.grid{display:grid;gap:16px}
+.grid.cards{grid-template-columns:1fr}
+@media(min-width:720px){.grid.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid #eee;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card img{width:100%;height:220px;object-fit:cover;background:#f3f3f3;display:block}
+.card .p{padding:12px}
+.price{font-weight:800;color:#111}
+.muted{color:var(--muted);font-size:.95em}
+.card button{width:100%;margin-top:10px}
+.pay-card{background:#fff;border:1px solid #eee;border-radius:16px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.06);max-width:560px;margin:auto}
+.pay-card p{margin:6px 0}
+.lbl{color:var(--muted)}
+select,input[type="text"],input[type="number"]{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:1rem;background:#fff}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.action-row .btn{flex:1}
+.qr{display:grid;place-items:center;margin-top:16px}
+.small{font-size:.9em;color:var(--muted)}
+.footer{padding:28px 16px;text-align:center;color:var(--muted)}
+/* Carrello (drawer) */
+.cart-toggle{position:fixed;right:14px;bottom:14px;z-index:35;background:#111;color:#fff;border:none;border-radius:999px;padding:12px 14px;cursor:pointer}
+.cart{position:fixed;top:0;right:-380px;width:360px;max-width:90vw;height:100vh;background:#fff;border-left:1px solid #eee;box-shadow:-10px 0 30px rgba(0,0,0,.1);padding:16px;z-index:40;transition:right .3s ease}
+.cart.open{right:0}
+.cart h3{margin-top:0}
+.cart-item{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid #f0f0f0;padding:10px 0}
+.qty{display:flex;gap:6px;align-items:center}
+.qty button{border:1px solid #ddd;background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer}
+.line-total{font-weight:700}
+.cart-total{display:flex;justify-content:space-between;margin-top:10px;font-weight:800}
+.cart-actions{display:flex;gap:8px;margin-top:12px}
+.cookiebar{position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid #eee;box-shadow:0 8px 30px rgba(0,0,0,.08);border-radius:12px;padding:12px;z-index:50;display:none}
+.cookiebar .btn{background:var(--accent);color:#fff}
+.notice{background:#fff8d6;border:1px solid #ffe48a;padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="brand">ArteperBebè</div>
+  <nav>
+    <a href="#home" data-i18n="nav_home">Home</a>
+    <a href="#catalogo" data-i18n="nav_catalog">Catalogo</a>
+    <a href="#personalizzazione" data-i18n="nav_custom">Personalizzazione</a>
+    <a href="#spedizioni" data-i18n="nav_ship">Spedizioni & Pagamenti</a>
+    <a href="#pagamenti" data-i18n="nav_pay">Paga</a>
+    <a href="#contatti" data-i18n="nav_contact">Contatti</a>
+  </nav>
+  <select id="lang" class="lang-switch" aria-label="Lingua">
+    <option value="it" selected>IT</option>
+    <option value="en">EN</option>
+  </select>
+</header>
+
+<section id="home" class="hero">
+  <!-- TODO: sostituisci con il tuo video -->
+  <video id="heroVideo" autoplay muted loop playsinline>
+    <source src="media/arteperbebe-making.mp4" type="video/mp4">
+  </video>
+  <div class="overlay">
+    <h1 data-i18n="hero_title">Scarpette artigianali per neonati</h1>
+    <p data-i18n="hero_sub">Fatte a mano con amore, personalizzabili nei colori.</p>
+    <a href="#catalogo" class="btn" data-i18n="hero_cta">Vai al catalogo</a>
+  </div>
+  <div class="video-controls">
+    <button class="video-toggle" id="videoToggle" data-i18n="hero_pause">Pausa video</button>
+  </div>
+</section>
+
+<section id="catalogo" class="section">
+  <h2 data-i18n="cat_title">Boutique: scarpette pronte</h2>
+  <p class="muted" data-i18n="cat_hint">Clicca su un prodotto per aggiungerlo al carrello oppure avvia l’acquisto diretto.</p>
+  <div id="catalogGrid" class="grid cards"><!-- popolato da JSON --></div>
+</section>
+
+<section id="personalizzazione" class="section">
+  <h2 data-i18n="cust_title">Personalizzazione colori</h2>
+  <p data-i18n="cust_text">
+    Puoi scegliere la combinazione di colori preferita. Indicala nella causale al pagamento
+    oppure scrivici: ti risponderò con tempi di produzione.
+  </p>
+</section>
+
+<section id="spedizioni" class="section">
+  <h2 data-i18n="ship_title">Acquisti, Spedizioni e Pagamenti</h2>
+  <ul>
+    <li data-i18n="ship_1"><strong>Fatto a mano su ordinazione:</strong> i tempi sono concordati via email.</li>
+    <li data-i18n="ship_2"><strong>Pagamento:</strong> bonifico SEPA su Postepay Evolution (IBAN), semplice e sicuro anche dall’estero (area SEPA).</li>
+    <li data-i18n="ship_3"><strong>Trasparenza:</strong> ogni prodotto riporta prezzo e descrizione; le personalizzazioni possono incidere sui tempi.</li>
+  </ul>
+  <p class="notice"><strong>Nota:</strong> il QR SEPA precompila IBAN, importo e causale. Verifica sempre i dati nella tua app bancaria prima di confermare.</p>
+</section>
+
+<section id="pagamenti" class="section">
+  <h2 data-i18n="pay_title">Pagamento con Bonifico</h2>
+  <div class="pay-card">
+    <p><span class="lbl" data-i18n="pay_holder">Intestatario:</span> <strong id="accName">Maria Bianchi</strong></p>
+    <p><span class="lbl">IBAN:</span> <strong id="ibanTxt">IT76P0760105138265478291234</strong></p>
+    <p><span class="lbl">BIC:</span> <span id="bicTxt">BPPIITRRXXX</span> <span class="small">(opzionale)</span></p>
+
+    <label for="servizioSel" data-i18n="pay_choose">Seleziona il servizio</label>
+    <select id="servizioSel">
+      <option value="" data-i18n="pay_select" selected>-- Scegli --</option>
+      <!-- Opzioni servizi caricate da JSON -->
+    </select>
+
+    <div id="amountFreeWrap" style="display:none; margin-top:8px">
+      <input id="amountFree" type="number" step="0.01" min="0" placeholder="Importo in € (es. 45.00)" />
+    </div>
+
+    <p><span class="lbl" data-i18n="pay_amount">Importo:</span> €<strong id="amountOut">--</strong></p>
+    <p><span class="lbl" data-i18n="pay_reason">Causale:</span> <strong id="reasonOut">--</strong></p>
+
+    <div class="action-row">
+      <button class="btn" onclick="copyIBAN()" data-i18n="btn_copy">📋 Copia IBAN</button>
+      <button class="btn" style="background:var(--ok);color:#fff" onclick="regenQR()" data-i18n="btn_qr">🔳 Genera/aggiorna QR</button>
+      <button class="btn" style="background:#111;color:#fff" onclick="downloadQR()" data-i18n="btn_dl">📥 Scarica QR</button>
+      <select id="langPay" class="lang-switch" style="flex:1;min-width:140px">
+        <option value="it" selected>Italiano</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <div class="qr" aria-live="polite"><div id="qrcode"></div></div>
+    <p class="small">
+      <span data-i18n="pay_hint">Scansiona con l’app della tua banca: il bonifico sarà precompilato.</span>
+      — <a href="privacy.html" target="_blank">Privacy/Cookie</a>
+    </p>
+  </div>
+</section>
+
+<section id="contatti" class="section">
+  <h2 data-i18n="about_title">Chi sono</h2>
+  <p data-i18n="about_txt">Sono Maria, artigiana specializzata in uncinetto. Ogni paio di scarpette è creato a mano con cura e pazienza.</p>
+
+  <h3 data-i18n="contact_title">Contattami</h3>
+  <p class="muted" data-i18n="contact_hint">Per richieste, colori personalizzati o tempi di consegna.</p>
+  <form onsubmit="return inviaMailto(event)" class="pay-card" style="max-width:620px">
+    <div class="grid" style="grid-template-columns:1fr; gap:10px">
+      <input type="text" id="cName" placeholder="Il tuo nome" required />
+      <input type="email" id="cEmail" placeholder="La tua email" required />
+      <input type="text" id="cSubject" placeholder="Oggetto" value="Richiesta ArteperBebè" />
+      <textarea id="cMsg" rows="5" placeholder="Il tuo messaggio..." style="resize:vertical; padding:10px; border:1px solid #ddd; border-radius:10px" required></textarea>
+      <button class="btn" style="justify-self:start" data-i18n="btn_send">Invia</button>
+    </div>
+  </form>
+</section>
+
+<footer class="footer">© <span id="year"></span> ArteperBebè — fatto con ♥</footer>
+
+<!-- Pulsante apri carrello -->
+<button class="cart-toggle" onclick="toggleCart()">🧺 Carrello</button>
+
+<!-- Drawer carrello -->
+<aside id="cartDrawer" class="cart" aria-label="Carrello">
+  <h3>Carrello</h3>
+  <div id="cartList"></div>
+  <div class="cart-total"><span>Totale</span><span id="cartTotal">€0,00</span></div>
+  <div class="cart-actions">
+    <button class="btn" onclick="emptyCart()">Svuota</button>
+    <button class="btn" style="background:var(--ok);color:#fff" onclick="checkoutCart()">Vai al pagamento</button>
+  </div>
+  <p class="small">I tempi di produzione/spedizione saranno concordati via email.</p>
+</aside>
+
+<!-- Cookie banner -->
+<div id="cookieBar" class="cookiebar">
+  <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div>
+      Usiamo solo cookie tecnici/di funzionalità per far funzionare il sito (carrello, lingua). 
+      Vedi <a href="privacy.html" target="_blank">Privacy/Cookie</a>.
+    </div>
+    <button class="btn" onclick="acceptCookies()">Accetto</button>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG (DA PERSONALIZZARE) ================= */
+// TODO: Inserisci i tuoi dati reali prima di pubblicare
+const CONFIG = {
+  ACCOUNT_NAME: "Maria Bianchi",     // Intestatario Postepay Evolution
+  IBAN: "IT76P0760105138265478291234", // IBAN reale
+  BIC: "BPPIITRRXXX",                // facoltativo (puoi lasciare "")
+  CONTACT_EMAIL: "maria@example.com" // Email per il modulo contatti
+};
+
+/* ================= I18N ================= */
+const I18N = {
+  it:{nav_home:"Home",nav_catalog:"Catalogo",nav_custom:"Personalizzazione",nav_ship:"Spedizioni & Pagamenti",nav_pay:"Paga",nav_contact:"Contatti",
+      hero_title:"Scarpette artigianali per neonati",hero_sub:"Fatte a mano con amore, personalizzabili nei colori.",hero_cta:"Vai al catalogo",hero_pause:"Pausa video",hero_play:"Avvia video",
+      cat_title:"Boutique: scarpette pronte",cat_hint:"Clicca su un prodotto per aggiungerlo al carrello oppure avvia l’acquisto diretto.",
+      buy_btn:"Aggiungi al carrello", buy_now:"Acquista subito",
+      cust_title:"Personalizzazione colori",cust_text:"Scegli la combinazione di colori, scrivila nella causale o contattami: confermerò i tempi.",
+      ship_title:"Acquisti, Spedizioni e Pagamenti",ship_1:"Fatto a mano su ordinazione: i tempi sono concordati via email.",
+      ship_2:"Pagamento: bonifico SEPA su Postepay Evolution (IBAN), semplice e sicuro anche dall’estero (area SEPA).",
+      ship_3:"Trasparenza: ogni prodotto riporta prezzo e descrizione; le personalizzazioni possono incidere sui tempi.",
+      pay_title:"Pagamento con Bonifico",pay_holder:"Intestatario:",pay_choose:"Seleziona il servizio",pay_select:"-- Scegli --",
+      pay_amount:"Importo:",pay_reason:"Causale:",btn_copy:"📋 Copia IBAN",btn_qr:"🔳 Genera/aggiorna QR",btn_dl:"📥 Scarica QR",pay_hint:"Scansiona con l’app della tua banca: il bonifico sarà precompilato.",
+      about_title:"Chi sono",about_txt:"Sono Maria, artigiana specializzata in uncinetto. Ogni paio di scarpette è creato a mano con cura e pazienza.",
+      contact_title:"Contattami",contact_hint:"Per richieste, colori personalizzati o tempi di consegna.",btn_send:"Invia"},
+  en:{nav_home:"Home",nav_catalog:"Catalog",nav_custom:"Customization",nav_ship:"Shipping & Payments",nav_pay:"Pay",nav_contact:"Contact",
+      hero_title:"Handmade baby booties",hero_sub:"Lovingly crafted, customizable colors.",hero_cta:"Browse catalog",hero_pause:"Pause video",hero_play:"Play video",
+      cat_title:"Boutique: ready-to-ship booties",cat_hint:"Click a product to add to cart or start instant checkout.",
+      buy_btn:"Add to cart", buy_now:"Buy now",
+      cust_title:"Color customization",cust_text:"Choose your color combo; write it in the payment reason or contact me to confirm timing.",
+      ship_title:"Purchases, Shipping & Payments",ship_1:"Handmade on demand: timing agreed by email.",
+      ship_2:"Payments: SEPA transfer to Postepay Evolution (IBAN), simple and secure also from abroad (SEPA).",
+      ship_3:"Transparency: each product shows price/description; customizations may affect timing.",
+      pay_title:"Bank Transfer Payment",pay_holder:"Account Holder:",pay_choose:"Select a service",pay_select:"-- Choose --",
+      pay_amount:"Amount:",pay_reason:"Reason:",btn_copy:"📋 Copy IBAN",btn_qr:"🔳 Generate/refresh QR",btn_dl:"📥 Download QR",pay_hint:"Scan with your banking app: the transfer will be pre-filled.",
+      about_title:"About me",about_txt:"I’m Maria, a crochet artisan. Every pair is handmade with care and patience.",
+      contact_title:"Contact me",contact_hint:"For requests, custom colors or delivery times.",btn_send:"Send"}
+};
+
+/* ================= VARIABILI & INIT UI ================= */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+$("#year").textContent = new Date().getFullYear();
+$("#accName").textContent = CONFIG.ACCOUNT_NAME;
+$("#ibanTxt").textContent = CONFIG.IBAN;
+$("#bicTxt").textContent = CONFIG.BIC || "—";
+const langSel=$("#lang"), langPaySel=$("#langPay"); langSel.addEventListener("change",()=>setLang(langSel.value));
+langPaySel.addEventListener("change",()=>setPayLang(langPaySel.value));
+setLang("it"); setPayLang("it");
+
+/* ================= VIDEO & PARALLAX LIGHT ================= */
+const v=$("#heroVideo");
+$("#videoToggle").addEventListener("click",()=>{ if(v.paused){v.play(); $("#videoToggle").textContent=I18N[langSel.value].hero_pause;} else {v.pause(); $("#videoToggle").textContent=I18N[langSel.value].hero_play;} });
+window.addEventListener("scroll",()=>{const y=window.scrollY||0; v.style.transform=`translateY(${y*0.12}px)`;});
+
+/* ================= CATALOGO & SERVIZI DA JSON ================= */
+let SERVICES = {products:[], services:[]}; // fallback
+
+// Inline fallback JSON (usato se non trova services.json)
+const INLINE_SERVICES = {
+  "products":[
+    {"id":"luna","name":"Modello Luna","price":35.00,"image":"images/scarpette1.jpg","desc_it":"Cotone bio","desc_en":"Organic cotton"},
+    {"id":"stella","name":"Modello Stella","price":39.00,"image":"images/scarpette2.jpg","desc_it":"Lana merino","desc_en":"Merino wool"},
+    {"id":"sole","name":"Modello Sole","price":42.00,"image":"images/scarpette3.jpg","desc_it":"Personalizzabile","desc_en":"Customizable"}
+  ],
+  "services":[
+    {"id":"svc_luna","label_it":"Modello Luna – €35","label_en":"Luna Model – €35","amount":35.00,"reason":"Ordine Modello Luna"},
+    {"id":"svc_stella","label_it":"Modello Stella – €39","label_en":"Stella Model – €39","amount":39.00,"reason":"Ordine Modello Stella"},
+    {"id":"svc_sole","label_it":"Modello Sole – €42","label_en":"Sole Model – €42","amount":42.00,"reason":"Ordine Modello Sole"},
+    {"id":"svc_custom","label_it":"Ordine Personalizzato (importo libero)","label_en":"Custom Order (free amount)","amount":0.00,"reason":"Ordine Personalizzato"}
+  ]
+};
+
+async function loadServices(){
+  try{
+    const res = await fetch("services.json", {cache:"no-store"});
+    if(!res.ok) throw new Error("services.json non trovato");
+    SERVICES = await res.json();
+  }catch(e){
+    SERVICES = INLINE_SERVICES; // fallback
+  }
+  renderCatalog();
+  renderServiceOptions();
+}
+loadServices();
+
+function renderCatalog(){
+  const grid=$("#catalogGrid"); grid.innerHTML="";
+  const lang = langSel.value;
+  SERVICES.products.forEach(p=>{
+    const card=document.createElement("article");
+    card.className="card";
+    card.innerHTML = `
+      <img src="${p.image}" alt="${p.name}" loading="lazy" />
+      <div class="p">
+        <div class="price">€${p.price.toFixed(2)}</div>
+        <div class="muted">${lang==="it"? (p.desc_it||""): (p.desc_en||"")}</div>
+        <div class="action-row" style="margin-top:8px">
+          <button class="btn" onclick='addToCart("${p.id}")' data-i18n="buy_btn">${I18N[lang].buy_btn}</button>
+          <button class="btn" style="background:#111;color:#fff" onclick='buyNow("${p.id}")' data-i18n="buy_now">${I18N[lang].buy_now}</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderServiceOptions(){
+  const sel=$("#servizioSel");
+  const lang = langPaySel.value;
+  sel.innerHTML = `<option value="" selected>${I18N[lang].pay_select}</option>`;
+  SERVICES.services.forEach(s=>{
+    const opt = document.createElement("option");
+    opt.value = `${Number(s.amount).toFixed(2)}|${s.reason}`;
+    opt.textContent = (lang==="it"? s.label_it : s.label_en);
+    sel.appendChild(opt);
+  });
+}
+
+/* ================= LINGUA ================= */
+function setLang(code){
+  const t=I18N[code];
+  $$("[data-i18n]").forEach(el=>{el.textContent = t[el.dataset.i18n] || el.textContent;});
+  renderCatalog();
+  $("#videoToggle").textContent = (!v.paused)? t.hero_pause : t.hero_play;
+  setPayLang(code);
+}
+function setPayLang(code){
+  const t=I18N[code];
+  $$("#pagamenti [data-i18n]").forEach(el=>{el.textContent = t[el.dataset.i18n] || el.textContent;});
+  renderServiceOptions();
+}
+
+/* ================= CARRELLO LEGGERO ================= */
+const CART_KEY="apb_cart_v1";
+function getCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||"[]"); }catch(_){ return []; } }
+function setCart(c){ localStorage.setItem(CART_KEY, JSON.stringify(c)); drawCart(); }
+function addToCart(id){
+  const p = SERVICES.products.find(x=>x.id===id);
+  if(!p) return;
+  const cart = getCart();
+  const row = cart.find(x=>x.id===id);
+  if(row) row.qty += 1; else cart.push({id, name:p.name, price:p.price, image:p.image, qty:1});
+  setCart(cart);
+  openCart();
+}
+function buyNow(id){
+  addToCart(id);
+  checkoutCart(); // porta al pagamento con totale carrello
+}
+function changeQty(id, delta){
+  const cart=getCart(); const row=cart.find(x=>x.id===id); if(!row) return;
+  row.qty += delta; if(row.qty<=0) cart.splice(cart.indexOf(row),1);
+  setCart(cart);
+}
+function removeItem(id){
+  const cart=getCart().filter(x=>x.id!==id); setCart(cart);
+}
+function emptyCart(){ setCart([]); }
+function calcTotal(cart){ return cart.reduce((s,x)=>s+x.price*x.qty,0); }
+function fmtEUR(n){ return "€"+n.toFixed(2).replace(".",","); }
+
+function drawCart(){
+  const cart = getCart();
+  const list=$("#cartList"); list.innerHTML="";
+  if(!cart.length){ list.innerHTML="<p class='muted'>Il carrello è vuoto.</p>"; }
+  cart.forEach(x=>{
+    const row=document.createElement("div");
+    row.className="cart-item";
+    row.innerHTML = `
+      <img src="${x.image}" alt="${x.name}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">
+      <div>
+        <div><strong>${x.name}</strong></div>
+        <div class="qty">
+          <button onclick='changeQty("${x.id}",-1)'>−</button>
+          <span>${x.qty}</span>
+          <button onclick='changeQty("${x.id}",1)'>+</button>
+          <button onclick='removeItem("${x.id}")' style="margin-left:8px">Rimuovi</button>
+        </div>
+      </div>
+      <div class="line-total">${fmtEUR(x.price*x.qty)}</div>`;
+    list.appendChild(row);
+  });
+  $("#cartTotal").textContent = fmtEUR(calcTotal(cart));
+}
+function toggleCart(){ $("#cartDrawer").classList.toggle("open"); drawCart(); }
+function openCart(){ $("#cartDrawer").classList.add("open"); drawCart(); }
+function checkoutCart(){
+  const cart = getCart();
+  if(!cart.length){ alert("Il carrello è vuoto."); return; }
+  const total = calcTotal(cart);
+  // Compila la sezione pagamenti con totale carrello
+  $("#amountOut").textContent = total.toFixed(2);
+  $("#reasonOut").textContent = `Carrello ArteperBebè - ${cart.length} articoli`;
+  $("#amountFreeWrap").style.display="none";
+  location.hash = "#pagamenti";
+  setTimeout(regenQR,100);
+}
+
+/* ================= PAGAMENTI / QR SEPA ================= */
+const selServ=$("#servizioSel"), amountOut=$("#amountOut"), reasonOut=$("#reasonOut");
+const amountFreeWrap=$("#amountFreeWrap"), amountFree=$("#amountFree");
+selServ.addEventListener("change", aggiornaImportoCausale);
+amountFree.addEventListener("input", ()=>{ if(selServ.value.startsWith("0.00|")){ const v=parseFloat(amountFree.value||"0"); amountOut.textContent = isFinite(v)? v.toFixed(2):"--"; } });
+
+function aggiornaImportoCausale(){
+  if(!selServ.value){ amountOut.textContent="--"; reasonOut.textContent="--"; amountFreeWrap.style.display="none"; return; }
+  const [amt, cause] = selServ.value.split("|");
+  reasonOut.textContent = cause;
+  if(amt==="0.00"){ amountFreeWrap.style.display="block"; const v=parseFloat(amountFree.value||"0"); amountOut.textContent = (isFinite(v)&&v>0)? v.toFixed(2):"0.00"; }
+  else{ amountFreeWrap.style.display="none"; amountOut.textContent = Number(amt).toFixed(2); }
+}
+
+function sanitizeEPC(s){ return String(s).replace(/\r/g,"").slice(0,70); }
+function buildEpcString(){
+  const iban = CONFIG.IBAN.replace(/\s/g,"");
+  const name = sanitizeEPC(CONFIG.ACCOUNT_NAME);
+  const bic  = (CONFIG.BIC||"").trim(); // facoltativo
+  let amount = amountOut.textContent.replace(",",".");
+  if(!/^\d+(\.\d{1,2})$/.test(amount)) amount="0.00";
+  const reason = sanitizeEPC(reasonOut.textContent||"");
+  // EPC069-12 v2.x
+  return ["BCD","002","1","SCT",bic,name,iban,"EUR"+amount,"",reason].join("\n");
+}
+function regenQR(){
+  if(reasonOut.textContent==="--"){ alert(I18N[langSel.value].pay_choose); return; }
+  const data = buildEpcString();
+  const box=$("#qrcode"); box.innerHTML="";
+  new QRCode(box,{text:data,width:220,height:220});
+}
+function copyIBAN(){
+  navigator.clipboard.writeText(CONFIG.IBAN).then(()=>alert(langSel.value==="it"?"IBAN copiato!":"IBAN copied!"));
+}
+function downloadQR(){
+  const img=$("#qrcode img"); if(!img){ alert(langSel.value==="it"?"Genera prima il QR.":"Generate the QR first."); return; }
+  const a=document.createElement("a"); a.href=img.src; a.download="arteperbebe-bonifico-qr.png"; a.click();
+}
+
+/* ================= CONTATTI VIA MAILTO ================= */
+function inviaMailto(e){
+  e.preventDefault();
+  const name=$("#cName").value.trim(), email=$("#cEmail").value.trim(), subj=$("#cSubject").value.trim()||"Richiesta ArteperBebè", msg=$("#cMsg").value.trim();
+  const body=encodeURIComponent(`Nome: ${name}\nEmail: ${email}\n\n${msg}`);
+  window.location.href=`mailto:${CONFIG.CONTACT_EMAIL}?subject=${encodeURIComponent(subj)}&body=${body}`;
+  return false;
+}
+
+/* ================= COOKIE BANNER (solo tecnici) ================= */
+function acceptCookies(){ localStorage.setItem("apb_cookies_ok","1"); $("#cookieBar").style.display="none"; }
+(function(){ if(!localStorage.getItem("apb_cookies_ok")) $("#cookieBar").style.display="block"; })();
+
+/* ================= INIT ================= */
+function onReady(){ drawCart(); }
+document.addEventListener("DOMContentLoaded", onReady);
+</script>
+</body>
+</html>
